@@ -26,8 +26,6 @@ export function NotificationItem({ notification: n, compact, onRead }: Props) {
   const isContent = fields.length > 0 && fields.every((f) => f in CONTENT_ICON)
   const Icon = isContent ? CONTENT_ICON[fields[0]!]! : n.operation === 'delete' ? Trash2 : PencilLine
   const fieldChanges = n.changes.filter((c) => !(c.field in CONTENT_ICON))
-  // For content notifications the message already says it all; strip the "CSK news: " prefix.
-  const headline = isContent ? n.message.replace(/^\S+ \w+: /, '') : null
 
   return (
     <div
@@ -66,16 +64,14 @@ export function NotificationItem({ notification: n, compact, onRead }: Props) {
           </span>
         </div>
 
-        {headline ? (
-          <p className={cn('mt-0.5 text-muted-foreground', compact ? 'line-clamp-2 text-xs' : 'text-sm')}>{headline}</p>
-        ) : compact ? (
-          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-            {fieldChanges.map((c) => `${display(c.oldValue)} → ${display(c.newValue)}`).join(' · ')}
-          </p>
-        ) : (
+        <p className={cn('mt-0.5 text-foreground/80', compact ? 'line-clamp-2 text-xs' : 'text-sm leading-relaxed')}>
+          {n.message}
+        </p>
+
+        {!compact && fieldChanges.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {fieldChanges.map((c) => (
-              <div key={c.field} className="flex items-center gap-2 rounded-lg bg-muted/70 px-2.5 py-1.5 text-xs">
+              <div key={c.field} className="flex items-center gap-2 rounded-lg bg-muted/70 px-2.5 py-1 text-xs">
                 <span className="font-medium text-foreground">{topicLabel(c.field)}</span>
                 <span className="text-muted-foreground line-through decoration-slate-400/70">{display(c.oldValue)}</span>
                 <ArrowRight className="size-3 text-muted-foreground" />

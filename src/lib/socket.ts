@@ -7,6 +7,7 @@ import { useConnectionStore } from '@/store/connection'
 import { useChangeLogStore } from '@/store/changeLog'
 import { useTeamPageStore } from '@/store/teamPage'
 import { useAuthStore } from '@/store/auth'
+import { topicLabel } from './team'
 import type { ChangeLogEntry, Notification, Team } from './types'
 
 let socket: Socket | null = null
@@ -51,8 +52,8 @@ export const connectSocket = (token: string) => {
   socket.on('notification:new', (payload: { notification: Notification; unreadCount?: number }) => {
     const n = payload.notification
     useNotificationStore.getState().receive(n, payload.unreadCount)
-    const fields = [...new Set(n.changes.map((c) => c.field))].join(', ')
-    toast(n.teamName ? `${n.teamName}${fields ? ` · ${fields}` : ''}` : 'New update', {
+    const topics = [...new Set(n.changes.map((c) => topicLabel(c.field)))].join(', ')
+    toast(n.teamName ? `${n.teamName}${topics ? ` · ${topics}` : ''}` : 'New update', {
       description: n.message,
       action: { label: 'View', onClick: () => navigateTo('/notifications') },
     })
